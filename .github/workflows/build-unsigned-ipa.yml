@@ -5,12 +5,14 @@ on:
     branches: [main]
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Extract source zip if present
         run: |
           if [ -f vpnzo-ios-source.zip ]; then unzip -oq vpnzo-ios-source.zip; fi
+          sed -i '' 's/from: 1.0.16/exactVersion: 1.0.16-27/' project.yml
+          grep -A 3 WireGuardKit project.yml
           ls
       - name: Install XcodeGen and Go
         run: brew install xcodegen go
