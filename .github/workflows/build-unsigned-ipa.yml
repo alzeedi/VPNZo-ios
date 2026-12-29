@@ -5,7 +5,11 @@ on:
     branches: [main]
 jobs:
   build:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Extract source zip if present
@@ -13,12 +17,13 @@ jobs:
           if [ -f vpnzo-ios-source.zip ]; then unzip -oq vpnzo-ios-source.zip; fi
           git clone --depth 1 https://github.com/WireGuard/wireguard-apple Vendor/wireguard-apple
           sed -i '' 's/swift-tools-version:5.3/swift-tools-version:5.9/' Vendor/wireguard-apple/Package.swift
-          head -1 Vendor/wireguard-apple/Package.swift
+          printf '#include <sys/types.h>\n' | cat - Vendor/wireguard-apple/Sources/WireGuardKitC/WireGuardKitC.h > /tmp/WireGuardKitC.h && mv /tmp/WireGuardKitC.h Vendor/wireguard-apple/Sources/WireGuardKitC/WireGuardKitC.h
+          head -3 Vendor/wireguard-apple/Sources/WireGuardKitC/WireGuardKitC.h
           sed -i '' -e 's|url: https://github.com/WireGuard/wireguard-apple|path: Vendor/wireguard-apple|' -e '/from: 1.0.16/d' project.yml
           grep -A 3 WireGuardKit project.yml
           ls
       - name: Install XcodeGen and Go
-        run: brew install xcodegen go
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen go
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build unsigned
@@ -46,5 +51,5 @@ jobs:
           ls -lh VPNZo-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: VPNZo-unsigned-ipa
+          name: VPNZo-unsigned-ipa-${{ matrix.os }}
           path: VPNZo-unsigned.ipa
