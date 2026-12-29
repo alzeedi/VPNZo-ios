@@ -24,6 +24,11 @@ jobs:
           ls
       - name: Install XcodeGen and Go
         run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen go
+      - name: Build libwg-go
+        run: |
+          mkdir -p build/Build/Products/Release-iphoneos
+          make -C Vendor/wireguard-apple/Sources/WireGuardKitGo ARCHS=arm64 PLATFORM_NAME=iphoneos CONFIGURATION=Release CONFIGURATION_BUILD_DIR=$PWD/build/Build/Products/Release-iphoneos DEPLOYMENT_TARGET_CLANG_FLAG_NAME=IPHONEOS_DEPLOYMENT_TARGET DEPLOYMENT_TARGET_CLANG_ENV_NAME=IPHONEOS_DEPLOYMENT_TARGET
+          ls -lh build/Build/Products/Release-iphoneos/libwg-go.a
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build unsigned
